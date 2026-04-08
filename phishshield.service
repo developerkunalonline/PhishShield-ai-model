@@ -1,0 +1,26 @@
+[Unit]
+Description=PhishShield AI Flask API
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/phishshield-ai
+# Use the venv's gunicorn directly to guarantee correct Python + package versions
+ExecStart=/var/www/phishshield-ai/venv/bin/gunicorn \
+    --workers 2 \
+    --bind 127.0.0.1:5000 \
+    --timeout 120 \
+    --log-level info \
+    --access-logfile /var/log/phishshield/access.log \
+    --error-logfile /var/log/phishshield/error.log \
+    api:app
+
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=phishshield
+
+[Install]
+WantedBy=multi-user.target
